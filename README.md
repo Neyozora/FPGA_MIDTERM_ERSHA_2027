@@ -1,7 +1,7 @@
 # CNN Image Classification Accelerators on Intel Cyclone V SoC FPGA (Project 1 & Project 2)
 
 **Author:** Ersha Anandita Larasati / `101022300072`  
-**Demo Video (YouTube):** https://youtu.be/YS-j4T1NPcs?si=2JQ-X-RQuT5jg2mV
+**Demo Video (YouTube) — Nios V Tutorial - Implementation of SoC on DE10-Standard Board:** https://youtu.be/YS-j4T1NPcs?si=2JQ-X-RQuT5jg2mV
 
 An end-to-end hardware-software co-design repository implementing **two complete INT8 CNN image classifiers** on the **Terasic DE10-Standard** (Intel Cyclone V SX SoC `5CSXFC6D6F31C6`) targeting the **30th LSI Design Contest in Hokkaido (2027)**:
 
