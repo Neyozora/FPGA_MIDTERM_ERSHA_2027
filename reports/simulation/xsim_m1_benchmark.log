@@ -1,0 +1,97 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/rtl/cnn_top.v" into library work
+INFO: [VRFC 10-311] analyzing module cnn_top
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/rtl/conv_engine.v" into library work
+INFO: [VRFC 10-311] analyzing module conv_engine
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/rtl/relu.v" into library work
+INFO: [VRFC 10-311] analyzing module relu
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/rtl/maxpool.v" into library work
+INFO: [VRFC 10-311] analyzing module maxpool
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/rtl/gap.v" into library work
+INFO: [VRFC 10-311] analyzing module gap
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/rtl/fully_connected.v" into library work
+INFO: [VRFC 10-311] analyzing module fully_connected
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/rtl/argmax.v" into library work
+INFO: [VRFC 10-311] analyzing module argmax
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/sim/tb/tb_cnn_top.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_cnn_top
+
+real	0m2.524s
+user	0m2.276s
+sys	0m0.170s
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: /home/fishlink2/Vivado/2025.2/Vivado/bin/unwrapped/lnx64.o/xelab -debug typical tb_cnn_top -s sim_m1 
+Multi-threading is on. Using 18 slave threads.
+WARNING: [XSIM 43-3431] One or more environment variables have been detected which affect the operation of the C compiler. These are typically not set in standard installations and are not tested by AMD, however they may be appropriate for your system, so the flow will attempt to continue.  If errors occur, try running xelab with the "-mt off -v 1" switches to see more information from the C compiler. The following environment variables have been detected:
+    LIBRARY_PATH
+Starting static elaboration
+Pass Through NonSizing Optimizer
+WARNING: [VRFC 10-3645] port 'dbg_fc_scores_flat' remains unconnected for this instance [/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/sim/tb/tb_cnn_top.v:40]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.conv_engine
+Compiling module work.relu
+Compiling module work.maxpool
+Compiling module work.gap(DEFAULT_MULT=16'b01000001100...
+Compiling module work.fully_connected(DEFAULT_MULT=16'...
+Compiling module work.argmax
+Compiling module work.cnn_top
+Compiling module work.tb_cnn_top
+Built simulation snapshot sim_m1
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Thu Dec 17 03:53:55 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/sim_m1/xsim_script.tcl
+# xsim {sim_m1} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+=================================================================
+[TB_CNN_TOP] PHASE 1: Running default test_image.mem (Image 0)
+=================================================================
+[TB_CNN_TOP] Image 0 Stage-by-Stage Buffer Verification:
+  - Conv1+ReLU1 (7200x8b): 0 mismatches (86404 cycles)
+  - MaxPool1    (1800x8b): 0 mismatches (10803 cycles)
+  - Conv2+ReLU2 (2704x8b): 0 mismatches (202804 cycles)
+  - GAP         (  16x8b): 0 mismatches (2755 cycles)
+  - FC Scores   (  10x8b): 0 mismatches (193 cycles)
+  - Argmax      (   1x4b): exp=0 got=0 (14 cycles)
+  - Total Inference Cycles (Image 0): 302978 cycles (6.060 ms @ 50 MHz)
+=================================================================
+[TB_CNN_TOP] PHASE 2: 10-Class Multi-Image End-to-End Sweep
+=================================================================
+[TB_CNN_TOP] Vec= 0 (GT=0) | Ref_Pred=0 RTL_Pred=0 | Scores=[   7, -28,  -5,  -2, -19, -25,  -2, -36,  -7, -14] | Cycles=302978
+[TB_CNN_TOP] Vec=10 (GT=1) | Ref_Pred=1 RTL_Pred=1 | Scores=[  -6,  36,   6,   6,   0, -19,  -4, -70, -17, -31] | Cycles=302978
+[TB_CNN_TOP] Vec=20 (GT=2) | Ref_Pred=2 RTL_Pred=2 | Scores=[   0, -17,   9,  -7,  -3, -46,   3, -63,  -9, -38] | Cycles=302978
+[TB_CNN_TOP] Vec=30 (GT=3) | Ref_Pred=3 RTL_Pred=3 | Scores=[  -1,  -8, -17,   7,  -6,  -8,  -4, -28, -12, -11] | Cycles=302978
+[TB_CNN_TOP] Vec=40 (GT=4) | Ref_Pred=4 RTL_Pred=4 | Scores=[  -6,  -4,   5,  -5,   7, -29,   2, -49, -10, -37] | Cycles=302978
+[TB_CNN_TOP] Vec=50 (GT=5) | Ref_Pred=5 RTL_Pred=5 | Scores=[ -10, -78, -31, -13, -23,  16, -19,   7,  -2,  -1] | Cycles=302978
+[TB_CNN_TOP] Vec=60 (GT=6) | Ref_Pred=6 RTL_Pred=6 | Scores=[   1, -22,  -5,  -3,   0, -23,   4, -31, -12, -17] | Cycles=302978
+[TB_CNN_TOP] Vec=70 (GT=7) | Ref_Pred=7 RTL_Pred=7 | Scores=[ -16,-122, -36, -41, -42,  25, -35,  34,  -4,  20] | Cycles=302978
+[TB_CNN_TOP] Vec=80 (GT=8) | Ref_Pred=8 RTL_Pred=8 | Scores=[  -5, -85, -16, -17, -32, -18,  -8, -21,  15,  -2] | Cycles=302978
+[TB_CNN_TOP] Vec=90 (GT=9) | Ref_Pred=9 RTL_Pred=9 | Scores=[ -13, -81, -29, -26, -27,  14, -24,  16,  -3,  22] | Cycles=302978
+=================================================================
+[TB_CNN_TOP] Image 0 Intermediate Checks : 11731 / 11731 matched
+[TB_CNN_TOP] 10-Class Batch Tested       : 10 images (100 FC scores checked)
+[TB_CNN_TOP] RTL vs Python Ref Agreement : 10 / 10 (100.0%)
+[TB_CNN_TOP] Score Mismatches            : 0 | Max Abs Error: 0
+[TB_CNN_TOP] Measured Cycles per Image   : 302978 cycles
+[TB_CNN_TOP] STATUS: PASS
+=================================================================
+$finish called at time : 66860631 ns : File "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/sim/tb/tb_cnn_top.v" Line 294
+run: Time (s): cpu = 00:00:00.31 ; elapsed = 00:00:39 . Memory (MB): peak = 1492.766 ; gain = 0.000 ; free physical = 1465 ; free virtual = 7892
+exit
+INFO: xsimkernel Simulation Memory Usage: 284500 KB (Peak: 337672 KB), Simulation CPU Usage: 46520 ms
+INFO: [Common 17-206] Exiting xsim at Thu Dec 17 03:54:54 2026...
+
+real	1m2.700s
+user	1m8.550s
+sys	0m2.651s

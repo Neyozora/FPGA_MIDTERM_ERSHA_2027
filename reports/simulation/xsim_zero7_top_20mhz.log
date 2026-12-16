@@ -1,0 +1,6 @@
+[XSIM ZERO7_TOP_M1 @ 20 MHz] Boot Auto-Inference PASS: cycles=306050 (15.303 ms) | img_idx=0 | pred=0 | led_left=1 rp_gpio17=1 pmod_done=1
+$finish called at time : 15303475 ns : File "/tmp/xsim_zero7_top/tb_zero7_top_m1.v" Line 28
+INFO: xsimkernel Simulation Memory Usage: 275344 KB (Peak: 336520 KB), Simulation CPU Usage: 11230 ms
+[XSIM ZERO7_TOP_M2 @ 20 MHz] Boot Auto-Inference PASS: cycles=211754 (10.588 ms) | img_idx=0 | pred=0 | led_left=1 rp_gpio17=1 pmod_done=1
+$finish called at time : 10588675 ns : File "/tmp/xsim_zero7_top_m2/tb_zero7_top_m2.v" Line 27
+INFO: xsimkernel Simulation Memory Usage: 275576 KB (Peak: 336752 KB), Simulation CPU Usage: 2870 ms

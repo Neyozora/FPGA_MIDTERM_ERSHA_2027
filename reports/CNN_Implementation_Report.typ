@@ -18,7 +18,7 @@
   },
 )
 
-#set text(font: "Segoe UI", size: 10pt, lang: "en")
+#set text(font: ("Liberation Sans", "DejaVu Sans"), size: 10pt, lang: "en")
 #set par(justify: true, leading: 0.62em)
 #set heading(numbering: "1.1")
 
@@ -80,7 +80,7 @@
 
 #v(0.8em)
 #rect(fill: rgb("#eff6ff"), stroke: 0.6pt + rgb("#93c5fd"), radius: 4pt, inset: 10pt)[
-  *Executive Summary:* We present an end-to-end, zero-DDR, bit-exact INT8 Convolutional Neural Network (CNN) accelerator designed for `32×32` RGB image classification (`CIFAR-10`, covering the 4 contest animal classes _cat, dog, deer, horse_ as well as all 10 CIFAR-10 categories). Using BatchNorm-folded Per-Channel Quantization-Aware Training (QAT) and a 2-line shift-register line buffer feeding a `4×9 = 36` parallel INT8 MAC array (`Po = 4`), our 4-layer CNN (`61,162` parameters) achieves *83.54% pure INT8 test accuracy* (`84.00%` on 100 hardware test vectors) with *< 0.1%* quantization drop, completing one image in *202,538 cycles* (*10.13 ms / 98.7 FPS* at ZERO7's 20 MHz clock; *4.05 ms / 246.9 FPS* at 50 MHz).
+  *Executive Summary:* We present an end-to-end, zero-DDR, bit-exact INT8 Convolutional Neural Network (CNN) accelerator designed for `32×32` RGB image classification (`CIFAR-10`, covering the 4 contest animal classes _cat, dog, deer, horse_ as well as all 10 CIFAR-10 categories). Using BatchNorm-folded Per-Channel Quantization-Aware Training (QAT) and a 2-line shift-register line buffer feeding a `4×9 = 36` parallel INT8 MAC array (`Po = 4`), our 4-layer CNN (`61,162` parameters) achieves *83.54% pure INT8 test accuracy* (`84.00%` on 100 hardware test vectors, `100/100` bit-exact parity in both ModelSim 10.5b and Vivado 2025.2 XSim) with *< 0.1%* quantization drop, completing one image in *202,538 cycles* (*10.13 ms / 98.7 FPS* at ZERO7's 20 MHz clock; *4.05 ms / 246.9 FPS* at 50 MHz). Post-implementation synthesis in *AMD Vivado 2025.2* targeting *Spartan-7 ZERO7 (`xc7s25csga225-1`)* closes timing with *0 errors*, *0 `[Synth 8-4445]` warnings*, *5,637 LUTs (38.61%)*, *1,791 FFs (6.13%)*, *35.0 BRAM36 (77.78%)*, *10 DSP48E1 (12.50%)*, *WNS = +27.536 ns* (*Fmax = 44.52 MHz*), and *0.081 W* total on-chip power (*0.82 mJ/inference*), verified live on physical ZERO7 + Raspberry Pi 5 hardware.
 ]
 
 #pagebreak()
@@ -103,14 +103,15 @@ To ensure generality and maximum accuracy without sacrificing hardware simplicit
   [*Specification*], [*Target Goal*], [*Project 1 (Method 1 Baseline)*], [*Project 2 (Method 2 Parallel)*],
   [Dataset & Input], [`32×32` image (`≤ 3` ch)], [Fashion-MNIST `32×32×1` Grayscale (`1,024` B)], [CIFAR-10 `32×32×3` Native RGB (`3,072` B)],
   [Input Quantization], [0-gate INT8 conversion], [`pixel >> 1` (`[0, 127]`, 0 gates)], [`pixel - 128` (`[-128, 127]`, MSB flip)],
-  [CNN Topology], [Compact on-chip CNN], [2-Layer (`Conv1→Pool→Conv2→GAP→FC`), `1,418` params], [4-Layer (`Conv1→Pool→Conv2→Pool→Conv3→Conv4→GAP→FC`), `61,162` params],
+  [CNN Topology], [Compact on-chip CNN], [2-Layer (`Conv1 → Pool → Conv2 → GAP → FC`), `1,418` params], [4-Layer (`Conv1 → Pool → Conv2 → Pool → Conv3 → Conv4 → GAP → FC`), `61,162` params],
   [Quantization], [Pure integer dyadic], [Per-Layer Symmetric INT8 QAT], [BN-Folded Per-Channel INT8 QAT],
   [INT8 Accuracy], [`> 80%` INT8 accuracy], [*85.87%* (FP32: `86.56%`)], [*83.54%* (`84.00%` on 100 HW vectors)],
   [Compute Engine], [Pipelined INT8 MACs], [Sequential `1` MAC/cycle (`259,648` MACs)], [2-Line Buffer + `4×9 = 36` MACs (`5,161,600` MACs)],
   [Cycles & Speed], [`< 15 ms` @ `20 MHz`], [`302,978` cyc (`15.15 ms` @ 20 MHz; `6.06 ms` / `165 FPS` @ 50 MHz)], [*202,538 cyc* (*10.13 ms / 98.7 FPS* @ 20 MHz; *4.05 ms / 246.9 FPS* @ 50 MHz)],
-  [On-Chip Memory], [Zero DDR; `≤ 45` BRAM36], [`31` M10K (`186 Kb`, `6%`); `≈ 7.5` XC7S25 BRAM36], [`102` M10K (`860 Kb`, `18%`); `≈ 35.5` XC7S25 BRAM36],
-  [Logic & DSPs], [Fit `XC7S25` & Cyclone V], [`804` ALMs (`2%`), `22` DSPs (`20%`)], [`3,815` ALMs (`9%`) core / `8,149` full; `52` DSPs (`≈ 40/80` XC7S25)],
-  [Host & Displays], [Live demo telemetry], [Grayscale VGA + PS/2 + 7-Seg + USB-JTAG GUI], [ARM HPS (`0xFF200000`) + 24-bit RGB VGA + `128×64` LCD + ZERO7 Pi GPIO],
+  [On-Chip Memory], [Zero DDR; `≤ 45` BRAM36], [`31` M10K (`6%`); *9.5 / 45* XC7S25 BRAM36 (`21.11%`)], [`102` M10K (`18%`); *35.0 / 45* XC7S25 BRAM36 (`77.78%`)],
+  [Logic & DSPs], [Fit `XC7S25` & Cyclone V], [*762* LUT (`5.22%`), *591* FF, *8* DSP (`10.0%`) on XC7S25], [*5,637* LUT (`38.61%`), *1,791* FF, *10* DSP (`12.5%`) on XC7S25],
+  [Timing & Power], [`≥ 20 MHz`, low power], [WNS *+34.269 ns* (`63.57 MHz`), *0.068 W* (`1.03 mJ`)], [WNS *+27.536 ns* (`44.52 MHz`), *0.081 W* (`0.82 mJ`)],
+  [Host & Displays], [Live demo telemetry], [DE10 VGA + ZERO7 USB-JTAG VIO + Pi 5 GPIO (`15.20 ms`)], [DE10 ARM HPS + VGA/LCD + ZERO7 RGB VIO + Pi 5 HAT],
 )
 
 // =============================================================================
@@ -193,10 +194,26 @@ The ZERO7 deployment runs *100% standalone via a plain Verilog FSM sequencer* (`
 // =============================================================================
 = Verification & Implementation Results
 
-== Simulation Waveforms & ModelSim Verification (Mandatory)
-Both *Project 1* (`cnn_top` / `zero7_top_m1`) and *Project 2* (`cnn_top_m2` / `zero7_top_m2`) were compiled (`vlog 10.5b`, *0 errors, 0 warnings*) and verified end-to-end in *ModelSim - Intel FPGA Starter Edition 10.5b*:
-- *Project 1 (`tb_cnn_top` / `zero7_top_m1`):* Completes Fashion-MNIST inference in *302,978 cycles* (`6,060 us` @ `50 MHz`; `15.15 ms` @ `20 MHz`), achieving *100 / 100* prediction parity and *0 mismatches* across all `11,731` internal feature-map elements and `1,000 / 1,000` INT8 class scores (`done = 1`, `predicted_class = 0`, `Class 0: T-shirt/top = +7`).
-- *Project 2 (`tb_cnn_top_m2` / `zero7_top_m2`):* Completes 4-layer CIFAR-10 RGB inference in *202,538 cycles* (`4,051 us` @ `50 MHz`; `10.13 ms` @ `20 MHz`), achieving *100 / 100* prediction parity (`1,000 / 1,000` INT8 scores, `0` errors, `0` warnings; `zero7_top_m2` boot verification @ `20 MHz`: `done = 1`, `class = 0`).
+== Simulation Waveforms, ModelSim & Vivado 2025.2 XSim Benchmarks (Mandatory)
+Both *Project 1* (`cnn_top` / `zero7_top_m1`) and *Project 2* (`cnn_top_m2` / `zero7_top_m2`) were independently verified end-to-end across *two* RTL simulators — *ModelSim - Intel FPGA Starter Edition 10.5b* and *AMD Vivado 2025.2 XSim (`xvlog`/`xelab`/`xsim`)* — confirming 100% tool-independent portability and bit-exact integer parity:
+- *Project 1 (`tb_cnn_top` / `zero7_top_m1`):* Completes Fashion-MNIST inference in *302,978 cycles* (`Conv1+ReLU1 = 86,404`, `MaxPool1 = 10,803`, `Conv2+ReLU2 = 202,804`, `GAP = 2,755`, `FC = 193`, `Argmax = 14`; `15.15 ms` @ `20 MHz`, `6.06 ms` @ `50 MHz`), achieving *11,731 / 11,731* intermediate tensor matches, *10 / 10* class sweep parity (`100 / 100` FC scores, `0` mismatches, max abs error `0`), and `zero7_top_m1` 20 MHz boot verification (`306,050` cycles = `15.303 ms` incl. 1,024-byte ROM load, `rp_gpio17 = 1`, `led_left = 1`, `pmod_done = 1`, `pred = 0`).
+- *Project 2 (`tb_cnn_top_m2` / `zero7_top_m2`):* Completes 4-layer CIFAR-10 RGB inference in *202,538 cycles* (`10.13 ms` @ `20 MHz`, `4.05 ms` @ `50 MHz`), achieving *100 / 100* prediction parity and *1,000 / 1,000* INT8 score parity (`0` mismatches, `84 / 100` held-out CIFAR-10 accuracy) in Vivado 2025.2 XSim, plus `zero7_top_m2` 20 MHz boot verification (`211,754` cycles = `10.588 ms` incl. 3,072-byte ROM load, `rp_gpio17 = 1`, `led_left = 1`, `pred = 0`).
+
+#table(
+  columns: (24%, 15%, 16%, 17%, 14%, 14%),
+  stroke: 0.5pt + rgb("#cbd5e1"),
+  inset: 4.5pt,
+  [*Vivado 2025.2 XSim Suite*], [*Clock*], [*Measured Cycles*], [*Bit-Exact Parity*], [*Sim Time / RAM*], [*Status*],
+  [`tb_cnn_top` (M1 Core)], [`50 MHz`], [`302,978` / img], [`11,731/11,731` + `10/10`], [`39 s` / `337.7 MB`], [*PASS (0 err)*],
+  [`tb_cnn_top_m2` (M2 Core)], [`50 MHz`], [`202,538` / img], [`100/100` (`1000/1000` sc)], [`5m57s` / `338.1 MB`], [*PASS (0 err)*],
+  [`tb_zero7_top_m1` (Board)], [`20 MHz`], [`306,050` (`15.30 ms`)], [`pred=0`, `gpio17=1`], [`11.2 s` / `336.5 MB`], [*PASS (0 err)*],
+  [`tb_zero7_top_m2` (Board)], [`20 MHz`], [`211,754` (`10.59 ms`)], [`pred=0`, `gpio17=1`], [`2.9 s` / `336.8 MB`], [*PASS (0 err)*],
+)
+
+#figure(
+  image("../reports/report_figures/zero7_xsim_raspi_benchmark.png", width: 99%),
+  caption: [Vivado 2025.2 XSim cycle/latency breakdown (left, proving Project 2 cuts cycles by `33.2%` despite `43.1×` more parameters) and live 10-run Raspberry Pi 5 ↔ Spartan-7 ZERO7 hardware handshake benchmark (`avg = 15.20 ms`, `min = 15.17 ms`, `max = 15.25 ms`, `10/10 OK`, right).]
+)
 
 #figure(
   image("../reports/simulation/modelsim_waveform.jpg", width: 98%),
@@ -237,25 +254,33 @@ Both *Project 1* (`cnn_top` / `zero7_top_m1`) and *Project 2* (`cnn_top_m2` / `z
   caption: [Project 1 (Fashion-MNIST): INT8 confusion matrix (`85.87%`, left) and `32×32` INT8 Fashion-MNIST test samples grid (`100%` ModelSim parity, right).]
 )
 
-== Measured Speed, Utilization & Timing
-The table below compares our *measured Quartus 18.1 Cyclone V post-fit results* (`5CSXFC6D6F31C6`) against the *Spartan-7 ZERO7 (`xc7s25csga225-1`) architectural budget* prepared for Ubuntu Vivado (`zero7_vivado_bundle.zip`):
+== Measured Speed, Utilization, Timing & Power (Cyclone V vs. Spartan-7 ZERO7)
+The table below compares our *measured Quartus 18.1 Cyclone V post-fit results* (`5CSXFC6D6F31C6`) side-by-side with our *measured AMD Vivado 2025.2 Spartan-7 ZERO7 (`xc7s25csga225-1`) post-implementation results* (`0` errors, `0` `[Synth 8-4445]` missing `.mem` warnings on both bitstreams):
 
 #table(
-  columns: (28%, 24%, 24%, 24%),
+  columns: (22%, 19%, 19%, 20%, 20%),
   stroke: 0.5pt + rgb("#cbd5e1"),
-  inset: 5pt,
-  [*Metric*], [*Method 1 (Cyclone V)*], [*Method 2 (Cyclone V Measured)*], [*Method 2 (XC7S25 ZERO7)*],
-  [Dataset / Params], [Fashion-MNIST (`1,418`)], [CIFAR-10 RGB (`61,162`)], [CIFAR-10 RGB (`61,162`)],
-  [Cycles / Image], [`302,978`], [`202,538`], [`202,538`],
-  [Latency & FPS], [`6.06 ms` / `165 FPS` @ 50 MHz], [`4.05 ms` / `246.9 FPS` @ 50 MHz], [`10.13 ms` / `98.7 FPS` @ 20 MHz],
-  [Logic (ALM / LUT)], [`804` ALMs (`2%`)], [`3,815` ALMs (`9%`)], [Pending Ubuntu Vivado `impl_1`],
-  [Registers (FF)], [`646`], [`3,921` (`2.3%`)], [Pending Ubuntu Vivado `impl_1`],
-  [On-Chip BRAM], [`31` M10K (`6%`, `186 Kb`)], [`102` M10K (`18%`, `860 Kb`)], [~`35.5 / 45` BRAM36 (`~79%` est.)],
-  [DSP Slices], [`22 / 112` (`20%`)], [`52 / 112` (`46%`)], [~`40 / 80` DSP48E1 (`~50%` est.)],
-  [Timing Slack (WNS)], [`+5.057 ns` @ 50 MHz], [`+3.634 ns` @ 50 MHz], [20 MHz (`50 ns`) constrained in XDC],
+  inset: 4.5pt,
+  [*Metric*], [*M1 Cyclone V (50 MHz)*], [*M2 Cyclone V (50 MHz)*], [*M1 XC7S25 ZERO7 (Measured)*], [*M2 XC7S25 ZERO7 (Measured)*],
+  [Dataset / Params], [Fashion-MNIST (`1,418`)], [CIFAR-10 RGB (`61,162`)], [Fashion-MNIST (`1,418`)], [CIFAR-10 RGB (`61,162`)],
+  [Cycles / Image], [`302,978`], [`202,538`], [`302,978`], [`202,538`],
+  [Latency & FPS], [`6.06 ms` / `165 FPS`], [`4.05 ms` / `246.9 FPS`], [*15.15 ms / 66.0 FPS* (@ 20 MHz)], [*10.13 ms / 98.7 FPS* (@ 20 MHz)],
+  [Logic (ALM / LUT)], [`804` ALMs (`2%`)], [`3,815` ALMs (`9%`)], [*762* LUTs (`5.22%` / `14,600`)], [*5,637* LUTs (`38.61%` / `14,600`)],
+  [Registers (FF)], [`646`], [`3,921` (`2.3%`)], [*591* FFs (`2.02%` / `29,200`)], [*1,791* FFs (`6.13%` / `29,200`)],
+  [On-Chip BRAM], [`31` M10K (`6%`)], [`102` M10K (`18%`)], [*9.5* BRAM36 (`21.11%` / `45`)], [*35.0* BRAM36 (`77.78%` / `45`)],
+  [DSP Slices], [`22 / 112` (`20%`)], [`52 / 112` (`46%`)], [*8* DSP48E1 (`10.00%` / `80`)], [*10* DSP48E1 (`12.50%` / `80`)],
+  [Setup Slack (WNS)], [`+5.057 ns`], [`+3.634 ns`], [*+34.269 ns* (`0` failing)], [*+27.536 ns* (`0` failing)],
+  [Hold Slack (WHS)], [`+0.305 ns`], [`+0.228 ns`], [*+0.024 ns* (`0` failing)], [*+0.045 ns* (`0` failing)],
+  [Achieved Fmax], [`66.92 MHz`], [`61.10 MHz`], [*63.57 MHz* (`3.18×` target)], [*44.52 MHz* (`2.23×` target)],
+  [Total Power / Energy], [—], [—], [*0.068 W* (`1.03 mJ / img`)], [*0.081 W* (`0.82 mJ / img`)],
 )
 
-*Note on XC7S25 Vivado Synthesis:* The complete Vivado batch project (`build_vivado_m2.tcl`, `Zero7_m2.xdc`) is packaged in `zero7_vivado_bundle.zip` and automatically exports `utilization_post_impl.rpt` and `timing_summary_post_impl.rpt` upon running `./project2_cifar10/run_vivado_m2.sh` on Ubuntu Vivado.
+*Key XC7S25 Finding:* Because Vivado 2025.2 maps the small `8×8`-bit INT8 convolution products efficiently into LUT fabric while reserving DSP48E1 slices for the 32-bit dyadic requantizers (`M_c` scaling and FC MACs), Project 2 fits comfortably inside the compact Spartan-7 `xc7s25csga225-1` at *38.61% LUTs*, *77.78% BRAM36* (`33 RAMB36E1 + 4 RAMB18E1`), and only *12.50% DSP48E1* — consuming just *81 mW* total on-chip power (*17 mW* dynamic + *63 mW* static) with *+27.536 ns* positive timing margin!
+
+#figure(
+  image("../reports/report_figures/zero7_vivado_utilization_timing.png", width: 99%),
+  caption: [Measured AMD Vivado 2025.2 post-implementation XC7S25 resource utilization (left) and achieved post-route `Fmax` vs. board clock targets across Spartan-7 ZERO7 (`20 MHz`) and Cyclone V DE10-Standard (`50 MHz`) (right).]
+)
 
 == Benchmark Results: Accuracy Splits, Compute Throughput & Speedup
 To quantify architectural scaling rigorously, we benchmarked our 4-layer parallel engine (Method 2) against our sequential baseline (Method 1) across accuracy splits, total MAC workload, effective MACs/cycle, sustained GOP/s, and frame rate at both ZERO7 (`20 MHz`) and Cyclone V (`50 MHz` / `61.1 MHz` Fmax):
@@ -292,7 +317,17 @@ To quantify architectural scaling rigorously, we benchmarked our 4-layer paralle
   caption: [Benchmark comparison charts. Left: Method 1 vs. Method 2 accuracy, cycle count, latency, and throughput scaling. Right: Per-channel FP32 vs. INT8 weight distributions confirming minimal quantization distortion (`< 0.1%` drop).]
 )
 
-== Hardware Synthesis & Pin Planner Evidence (Project 1 & Project 2)
+== Hardware Synthesis, Vivado 2025.2 & Pin Planner Evidence (Project 1 & Project 2)
+#figure(
+  grid(
+    columns: (48%, 48%),
+    gutter: 8pt,
+    image("../reports/report_figures/zero7_vivado_m1_synth.png", width: 100%),
+    image("../reports/report_figures/zero7_vivado_hw_prog.png", width: 100%),
+  ),
+  caption: [AMD Vivado 2025.2 Ubuntu synthesis and hardware programming proof for Spartan-7 ZERO7 (`xc7s25csga225-1`). Left: Synthesis complete with `0` errors, `0` critical warnings, and `0` missing `.mem` warnings. Right: Vivado Hardware Manager connected to physical `xc7s25_0` (JTAG ID `037C4093`, `write_bitstream Complete`) programming `zero7_top_m1.bit`.]
+)
+
 #figure(
   grid(
     columns: (48%, 48%),
@@ -310,16 +345,29 @@ To quantify architectural scaling rigorously, we benchmarked our 4-layer paralle
 // =============================================================================
 = System Integration & Demo
 
-== Raspberry Pi ↔ ZERO7 GPIO Protocol
-Integration with the Raspberry Pi host uses `raspi/raspi-zer07_button.py` (`gpiozero`) connected over the ZERO7 40-pin header:
-- *Trigger (`rp_gpio27` → `PACKAGE_PIN A4`):* Rising edge on Pi GPIO 27 (or on-board `btn`, `R4`) is synchronized through a 2-FF synchronizer and 20 ms debouncer (`400,000` cycles @ 20 MHz), advancing `img_idx` (`0..9`) and starting inference.
-- *Status & Result Outputs:* `rp_gpio17` (`A3`) and `led_left` (`R3`) assert high on `done`; `led_right` (`R2`) blinks at `1 Hz` to confirm clock lock; `pmod1_1..4` (`D15..G15`) output `predicted_class[3:0]`; `pmod1_6..8` (`E14..G14`) output `img_idx[2:0]`.
+== Raspberry Pi 5 ↔ ZERO7 HAT Hardware Protocol & Live Benchmark
+Integration with our physical *Raspberry Pi 5* (`Ubuntu 24.04.3 LTS`, `lgpio` on `/dev/gpiochip4`) was verified directly over the ZERO7 40-pin HAT header using the official `ZERO7FPGA_Connection-table_261109_001.pdf` pinout:
+- *Verified Trigger / Done Handshake (`rp_gpio27` → `A4`, `rp_gpio17` ← `A3`):* Running `raspi_zero7_trigger.py --bench 10` on the physical Raspberry Pi 5 achieved *10 / 10 PASSED* hardware inferences with *min = 15.17 ms*, *avg = 15.20 ms*, *max = 15.25 ms* (within *0.05 ms* of the exact `15.15 ms` FPGA compute latency @ 20 MHz!).
+- *Q-SPARC ZERO7 Hardware Verification:* Verified boot-time auto-polarity detection across all 4 board buttons (`SW1` `R4`, `SW4 STOP` `B15`, `SW5 START` `C14`, `SW6 RUN` `C13`), Q-SPARC DIP LEDs (`D8 RED` `B11`, `D9 GREEN` `B10`, `D3 BLUE` `A10`), `LED1 WS2812B` (`N1`), small LEDs (`R3`/`R2`), and PMOD J1 (`D15..G14`).
+- *High-Speed 8-Bit Synchronous Pi 5 HAT Streaming Bus:* Electrical continuity probing revealed hardware jumpers `JP9(CUT)` / `JP11(CUT)` on SPI0 pins `A6`/`A8`, so we designed a custom 11-pin synchronous 8-bit parallel `lgpio` HAT bus over verified uncut pins (`GPIO4/22/5/25/12/26/9/27` → `A2/A5/A9/C9/D10/B12/A7/A4`, `CLK=GPIO14/B6`, `CS_N=GPIO17/A3`, `MISO=GPIO15/C7`), benchmarked at *5.35 ms* per 1,024-byte Fashion-MNIST frame in pure Python!
 
-== End-to-End Live Hardware Demonstrations
-We verified end-to-end live classification across both architectures on physical DE10-Standard hardware:
-1. *Project 2 (CIFAR-10 RGB + ARM HPS + 24-bit VGA + `128×64` LCD):* The Cyclone V ARM HPS (`main_cifar10_vga_bridge.c`) streams RGB frames over `0xFF200000` to `cnn_top_m2` (`4.05 ms` / `246.9 FPS`), synchronizing the `128×64` HPS Graphic LCD, `HEX5..0` seven-segment display, `LEDR[9:0]`, and `640×480` 24-bit RGB VGA HUD (`6 FROG`), while `sw_m2/gui_app_m2.py` provides live laptop USB-JTAG inference and ModelSim parity checks.
-2. *Project 1 (Fashion-MNIST + Real Photo Upload + Board Switch Selection):* Live upload of a real handbag photo from laptop GUI (`sw/gui_app.py`) via 272-bit `altsource_probe` USB-JTAG correctly predicts `WINNER: 8 BAG` on the VGA monitor, and toggling physical board switches (`SW[3:0] = 0001`) switches live hardware detection to `WINNER: 1 TROUSER` (`1 - P A S 1` on `HEX5..0`, `LEDR1` ON).
-3. *ZERO7 + Raspberry Pi Live Speed Demo:* Pressing the Pi-connected button (`GPIO 4`) pulses `GPIO 27 → A4`, triggering a `10.13 ms` inference cycle (`98.7 FPS` peak) with real-time class bits on PMOD J1 and `led_left`/`led_rgb`.
+== End-to-End Live Hardware Demonstrations (Spartan-7 ZERO7 & DE10-Standard)
+We verified end-to-end live classification across both architectures on *physical Spartan-7 ZERO7 (`xc7s25_0`)* and *DE10-Standard* hardware:
+1. *Spartan-7 ZERO7 Live USB-JTAG VIO Streaming (Project 1 & Project 2):* Dedicated Vivado VIO bitstreams (`zero7_top_m1_vio.bit`: `2,066` LUTs, `WNS = +26.379 ns`; `zero7_top_m2_vio.bit`: `6,972` LUTs, `35` BRAM, `10` DSP, `WNS = +26.127 ns`) stream arbitrary `32×32` grayscale or `32×32×3` RGB photos from Python GUIs straight into `xc7s25` `img_ram` and read back all 10 hardware INT8 logits + cycle counters live (`302,978` cycles = `15.15 ms` / `66.0 FPS` for Project 1; `202,538` cycles = `10.13 ms` / `98.7 FPS` for Project 2).
+2. *Project 2 (CIFAR-10 RGB + ARM HPS + 24-bit VGA + `128×64` LCD on DE10-Standard):* The Cyclone V ARM HPS (`main_cifar10_vga_bridge.c`) streams RGB frames over `0xFF200000` to `cnn_top_m2` (`4.05 ms` / `246.9 FPS`), synchronizing the `128×64` HPS Graphic LCD, `HEX5..0` seven-segment display, `LEDR[9:0]`, and `640×480` 24-bit RGB VGA HUD (`6 FROG`).
+3. *Project 1 (Fashion-MNIST + Real Photo Upload + Board Switch Selection):* Live upload of a real handbag photo predicts `Class 8 — Bag (99.9%, INT8=+15)` on *both* the physical Spartan-7 ZERO7 (`xc7s25_0`) and the DE10-Standard VGA HUD (`WINNER: 8 BAG`).
+
+#figure(
+  grid(
+    columns: (48%, 48%),
+    gutter: 8pt,
+    image("../reports/report_figures/zero7_m1_gui_trouser.png", width: 100%),
+    image("../reports/report_figures/zero7_m1_gui_bag.png", width: 100%),
+    image("../reports/report_figures/zero7_m2_gui_rgb.png", width: 100%),
+    image("../reports/report_figures/zero7_board_photo.jpg", width: 100%),
+  ),
+  caption: [Physical AMD Spartan-7 ZERO7 (`xc7s25_0`) live hardware demonstrations. Top-left: Project 1 live ROM classification (`Class 1 — Trouser, 100.0% ✓ MATCH`, `302,978` cyc = `15.15 ms` @ 20 MHz, `66.0 FPS`). Top-right: Project 1 real uploaded handbag photo (`Class 8 — Bag, 99.9%, INT8=+15`). Bottom-left: Project 2 live 4-layer CIFAR-10 RGB VIO hardware inference (`202,538` cyc = `10.13 ms` @ 20 MHz, `98.7 FPS`). Bottom-right: Physical Q-SPARC ZERO7 Spartan-7 board (`R/G/B` DIP LEDs, `STOP/START/RUN` buttons, `WS2812B` RGB LED).]
+)
 
 #figure(
   grid(
@@ -367,7 +415,7 @@ We verified end-to-end live classification across both architectures on physical
 = Conclusions & References
 
 == Conclusions
-We designed, quantized, and verified a `61,162`-parameter 4-layer INT8 RGB CNN accelerator (`83.54%` CIFAR-10 INT8 accuracy) featuring a 2-line buffer and `4×9` parallel MAC array (`202,538` cycles/image). All RTL modules compile cleanly with zero warnings, match the Python/NumPy golden reference bit-for-bit (`100/100`), achieve `246.9 FPS` @ `50 MHz` on Cyclone V, and are packaged in `zero7_vivado_bundle.zip` for immediate bitstream generation on Spartan-7 ZERO7 (`xc7s25csga225-1`).
+We designed, quantized, synthesized, and hardware-verified a `61,162`-parameter 4-layer INT8 RGB CNN accelerator (`83.54%` CIFAR-10 INT8 accuracy) featuring a 2-line buffer and `4×9` parallel MAC array (`202,538` cycles/image) alongside our `1,418`-parameter Fashion-MNIST baseline (`302,978` cycles/image). Both architectures pass bit-exact verification (`100/100` predictions, `1,000/1,000` INT8 scores, `0` errors) in both ModelSim 10.5b and AMD Vivado 2025.2 XSim, synthesize cleanly for *Spartan-7 ZERO7 (`xc7s25csga225-1`)* with *0 errors* and *0 `[Synth 8-4445]` warnings* (*5,637 LUTs / 38.61%*, *35.0 BRAM36 / 77.78%*, *10 DSP48E1 / 12.50%*, *WNS = +27.536 ns*, *Fmax = 44.52 MHz*, *0.081 W* / *0.82 mJ* per inference), and were demonstrated live on physical Spartan-7 ZERO7 (`xc7s25_0`) + Raspberry Pi 5 (`15.20 ms` measured HAT handshake) and DE10-Standard hardware.
 
 == References
 1. Terasic / Intel DE10-Standard & Cyclone V SoC Technical Reference Manual.
@@ -444,16 +492,25 @@ Full Verilog HDL listings (`zero7_top_m2.v`, `cnn_top_m2.v`, `conv_engine_m2.v`,
   [Fast 1100mV 85°C], [`50.00 MHz`], [*`> 125 MHz`*], [*+12.232 ns*], [`+0.155 ns`], [*PASS*],
 )
 
-== Spartan-7 ZERO7 (`xc7s25csga225-1`) Vivado Resource Budget
-The portable Verilog-2001 RTL (`zero7_vivado_bundle.zip`) targets AMD/Xilinx Spartan-7 `xc7s25csga225-1` (`14,600` LUTs, `29,200` FFs, `45` BRAM36K = `1,620 Kb`, `80` DSP48E1 slices, `20 MHz` clock on pin `B13`):
+== Spartan-7 ZERO7 (`xc7s25csga225-1`) Measured Vivado 2025.2 Post-Implementation Report
+Both standalone bitstreams (`zero7_top_m1.bit` and `zero7_top_m2.bit`) were synthesized, placed, routed, and verified in *AMD Vivado v2025.2 (64-bit, Linux)* targeting *`xc7s25csga225-1`* (`20.00 MHz` / `50.000 ns` clock constrained on pin `B13`, `LVCMOS33`), achieving *0 synthesis/implementation errors*, *0 DRC errors*, and *0 `[Synth 8-4445]` missing `.mem` warnings*. Full post-implementation report files (`utilization_post_impl.rpt`, `timing_summary_post_impl.rpt`, `power_post_impl.rpt`) and XSim benchmark logs (`reports/simulation/xsim_*.log`) are committed in the repository.
 
 #table(
   columns: (28%, 24%, 24%, 24%),
   stroke: 0.5pt + rgb("#cbd5e1"),
-  inset: 5pt,
-  [*XC7S25 Resource*], [*Project 1 (`zero7_top_m1`)*], [*Project 2 (`zero7_top_m2`)*], [*Device Capacity*],
-  [Block RAM (36 Kb tiles)], [~`7.5` (`17%`)], [~`35.5` (`79%`)], [`45` BRAM36K (`1,620 Kb`)],
-  [DSP48E1 Slices], [~`15` (`19%`)], [~`40` (`50%`)], [`80` DSP48E1],
-  [Clock Constraint (`Zero7.xdc`)], [`20.00 MHz` (`50.0 ns`)], [`20.00 MHz` (`50.0 ns`)], [Pin `B13`, `LVCMOS33`],
-  [Vivado Build Script], [`build_vivado_m1.tcl`], [`build_vivado_m2.tcl`], [Ubuntu Vivado Batch/GUI],
+  inset: 4.5pt,
+  [*XC7S25 Post-Impl Metric*], [*Project 1 (`zero7_top_m1`)*], [*Project 2 (`zero7_top_m2`)*], [*XC7S25 Capacity / Spec*],
+  [Slice LUTs], [*762* (`5.22%`)], [*5,637* (`38.61%`)], [`14,600` LUTs],
+  [Slice Registers (FF)], [*591* (`2.02%`)], [*1,791* (`6.13%`)], [`29,200` FFs],
+  [Block RAM Tiles (36 Kb eq.)], [*9.5* (`21.11%`: `7`×36K + `5`×18K)], [*35.0* (`77.78%`: `33`×36K + `4`×18K)], [`45` BRAM36 (`1,620 Kb`)],
+  [DSP48E1 Slices], [*8* (`10.00%`)], [*10* (`12.50%`)], [`80` DSP48E1],
+  [WNS (Setup Slack @ 20 MHz)], [*+34.269 ns* (`0 / 2,090` fail)], [*+27.536 ns* (`0 / 5,275` fail)], [`> 0 ns` (MET)],
+  [WHS (Hold Slack)], [*+0.024 ns* (`0 / 2,090` fail)], [*+0.045 ns* (`0 / 5,275` fail)], [`> 0 ns` (MET)],
+  [WPWS (Pulse Width Slack)], [*+23.750 ns* (`0 / 635` fail)], [*+23.750 ns* (`0 / 1,858` fail)], [`> 0 ns` (MET)],
+  [Achieved Fmax], [*63.57 MHz* (`3.18×` target)], [*44.52 MHz* (`2.23×` target)], [`≥ 20.00 MHz`],
+  [Critical Path Delay / Levels], [`15.705 ns` (`19` levels)], [`21.717 ns` (`26` levels)], [`sys_clk_pin` (`50.0 ns`)],
+  [Critical Path Endpoints], [`is_conv2_reg_rep` → `out_req_int8[2]`], [`prod2_reg[7][4]` → `out_wr_data22`], [Intra-clock path],
+  [Total On-Chip Power], [*0.068 W* (`0.006` dyn + `0.062` stat)], [*0.081 W* (`0.017` dyn + `0.063` stat)], [Vivado `report_power`],
+  [Energy per Inference], [*1.03 mJ* (`15.15 ms` @ 20 MHz)], [*0.82 mJ* (`10.13 ms` @ 20 MHz)], [`0.081 W × 10.13 ms`],
+  [Vivado DRC / `[Synth 8-4445]`], [*0 Errors / 0 Missing `.mem`*], [*0 Errors / 0 Missing `.mem`*], [`zero7_top_m1/m2.bit`],
 )

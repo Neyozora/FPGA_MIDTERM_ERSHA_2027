@@ -1,0 +1,59 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/PROJECT JUDUL  2/method2/rtl_m2/cnn_top_m2.v" into library work
+INFO: [VRFC 10-311] analyzing module cnn_top_m2
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/PROJECT JUDUL  2/method2/rtl_m2/conv_engine_m2.v" into library work
+INFO: [VRFC 10-311] analyzing module conv_engine_m2
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/PROJECT JUDUL  2/method2/rtl_m2/maxpool_m2.v" into library work
+INFO: [VRFC 10-311] analyzing module maxpool_m2
+INFO: [VRFC 10-2263] Analyzing Verilog file "/home/fishlink2/FPGA_MIDTERM_ERSHA_2027/PROJECT JUDUL  2/method2/rtl_m2/gap_fc_argmax_m2.v" into library work
+INFO: [VRFC 10-311] analyzing module gap_fc_argmax_m2
+INFO: [VRFC 10-2263] Analyzing Verilog file "/tmp/xsim_m2/tb_cnn_top_m2_xsim.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_cnn_top_m2
+Vivado Simulator v2025.2
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: /home/fishlink2/Vivado/2025.2/Vivado/bin/unwrapped/lnx64.o/xelab -debug typical tb_cnn_top_m2 -s sim_m2 
+Multi-threading is on. Using 18 slave threads.
+WARNING: [XSIM 43-3431] One or more environment variables have been detected which affect the operation of the C compiler. These are typically not set in standard installations and are not tested by AMD, however they may be appropriate for your system, so the flow will attempt to continue.  If errors occur, try running xelab with the "-mt off -v 1" switches to see more information from the C compiler. The following environment variables have been detected:
+    LIBRARY_PATH
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.conv_engine_m2
+Compiling module work.maxpool_m2
+Compiling module work.gap_fc_argmax_m2
+Compiling module work.cnn_top_m2
+Compiling module work.tb_cnn_top_m2
+Built simulation snapshot sim_m2
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Thu Dec 17 03:54:53 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/sim_m2/xsim_script.tcl
+# xsim {sim_m2} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+IMG 00: cycles=202538 pred=8 (exp=8, label=0) scores_ok=1
+============================================================
+METHOD 2 BIT-EXACT VERIFICATION SUMMARY (100 CIFAR-10 IMAGES)
+  Exact Clock Cycles / Image : 202538
+  Prediction Parity          : 100 / 100
+  INT8 Score Parity (x10)    : 1000 / 1000
+  Classification Accuracy    : 84 / 100
+============================================================
+$finish called at time : 411226130 ns : File "/tmp/xsim_m2/tb_cnn_top_m2_xsim.v" Line 117
+run: Time (s): cpu = 00:00:02 ; elapsed = 00:05:57 . Memory (MB): peak = 1436.770 ; gain = 8.004 ; free physical = 2999 ; free virtual = 9522
+exit
+INFO: xsimkernel Simulation Memory Usage: 284892 KB (Peak: 338064 KB), Simulation CPU Usage: 365480 ms
+INFO: [Common 17-206] Exiting xsim at Thu Dec 17 04:01:11 2026...
+
+real	6m28.503s
+user	6m35.431s
+sys	0m4.431s
