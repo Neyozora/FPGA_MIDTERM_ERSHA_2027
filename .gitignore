@@ -42,4 +42,3 @@ quartus_m2/hps_cnn_qsys/
 
 # Allow the final CNN Implementation Report PDF
 !reports/CNN_Implementation_Report.pdf
-!reports/CNN_Implementation_Report.typ
