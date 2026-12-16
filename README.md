@@ -1,7 +1,8 @@
 # CNN Image Classification Accelerators on Intel Cyclone V SoC FPGA (Project 1 & Project 2)
 
 **Author:** Ersha Anandita Larasati / `101022300072`  
-**CNN Implementation Report (PDF) with AMD Spartan-7 (`xc7s25csga225-1`) ZERO7 & Vivado 2025.2:** [`reports/CNN_Implementation_Report.pdf`](reports/CNN_Implementation_Report.pdf) *(DOCX with 18 live Vivado/XSim/board figures: [`reports/ZERO7REPORT.docx`](reports/ZERO7REPORT.docx))*  
+**CNN Implementation Report (PDF):** [`reports/CNN_Implementation_Report.pdf`](reports/CNN_Implementation_Report.pdf)  
+**CNN Implementation Report with AMD Spartan-7 (`xc7s25csga225-1`) ZERO7 & Vivado 2025.2:** [`reports/CNN_Implementation_Report.pdf`](reports/CNN_Implementation_Report.pdf) · [`reports/ZERO7REPORT.docx`](reports/ZERO7REPORT.docx)  
 **Demo Video (YouTube) — Nios V Tutorial - Implementation of SoC on DE10-Standard Board:** https://youtu.be/YS-j4T1NPcs?si=2JQ-X-RQuT5jg2mV
 
 An end-to-end hardware-software co-design repository implementing **two complete INT8 CNN image classifiers** on the **Terasic DE10-Standard** (Intel Cyclone V SX SoC `5CSXFC6D6F31C6`) targeting the **30th LSI Design Contest in Hokkaido (2027)**:
