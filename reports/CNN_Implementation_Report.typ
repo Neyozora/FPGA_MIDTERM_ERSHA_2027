@@ -373,12 +373,24 @@ We verified end-to-end live classification across both architectures on *physica
   grid(
     columns: (48%, 48%),
     gutter: 8pt,
+    image("../reports/report_figures/zero7_live_board_closeup.jpg", width: 100%, height: 60mm, fit: "cover"),
+    image("../reports/report_figures/zero7_live_jtag_hs3.jpg", width: 100%, height: 60mm, fit: "cover"),
+    image("../reports/report_figures/zero7_live_m1_trouser_leds.jpg", width: 100%, height: 60mm, fit: "cover"),
+    image("../reports/report_figures/zero7_live_m1_bag_blue_led.jpg", width: 100%, height: 60mm, fit: "cover"),
+  ),
+  caption: [Physical AMD Spartan-7 ZERO7 (`xc7s25csga225-1`) + Raspberry Pi 5 live hardware photographs. Top-left: Top-down hardware view of ZERO7 FPGA + Q-SPARC expansion board stacked onto Raspberry Pi 5. Top-right: Digilent `JTAG-HS3 Rev. A` programmer wired to ZERO7 JTAG header. Bottom-left: Live Project 1 ROM inference (`18:01`, `Class 1 — Trouser`) with GREEN `done_latched` (`D9`), RED `1 Hz` heartbeat (`D8`), and `WS2812B` LED glowing. Bottom-right: Live real handbag photo streaming (`18:15`, `Class 8 — Bag`) with BLUE `pc_mode_active` (`D3`) and GREEN `done_latched` (`D9`) active.]
+)
+
+#figure(
+  grid(
+    columns: (48%, 48%),
+    gutter: 8pt,
+    image("../reports/report_figures/zero7_live_full_demo_desk.jpg", width: 100%),
+    image("../reports/report_figures/zero7_m2_gui_rgb.png", width: 100%),
     image("../reports/report_figures/zero7_m1_gui_trouser.png", width: 100%),
     image("../reports/report_figures/zero7_m1_gui_bag.png", width: 100%),
-    image("../reports/report_figures/zero7_m2_gui_rgb.png", width: 100%),
-    image("../reports/report_figures/zero7_board_photo.jpg", width: 100%),
   ),
-  caption: [Physical AMD Spartan-7 ZERO7 (`xc7s25_0`) live hardware demonstrations. Top-left: Project 1 live ROM classification (`Class 1 — Trouser, 100.0% ✓ MATCH`, `302,978` cyc = `15.15 ms` @ 20 MHz, `66.0 FPS`). Top-right: Project 1 real uploaded handbag photo (`Class 8 — Bag, 99.9%, INT8=+15`). Bottom-left: Project 2 live 4-layer CIFAR-10 RGB VIO hardware inference (`202,538` cyc = `10.13 ms` @ 20 MHz, `98.7 FPS`). Bottom-right: Physical Q-SPARC ZERO7 Spartan-7 board (`R/G/B` DIP LEDs, `STOP/START/RUN` buttons, `WS2812B` RGB LED).]
+  caption: [End-to-end live Spartan-7 ZERO7 (`xc7s25_0`) host-to-FPGA demonstrations. Top-left: Complete workbench shot showing the Ubuntu laptop live CNN GUI synchronized with the glowing Spartan-7 ZERO7 + Raspberry Pi 5 + `JTAG-HS3` stack. Top-right: Project 2 live 4-layer CIFAR-10 RGB VIO inference (`202,538` cyc = `10.13 ms` @ 20 MHz, `98.7 FPS`). Bottom-left: Project 1 live ROM classification (`Class 1 — Trouser, 100.0% ✓ MATCH`, `302,978` cyc = `15.15 ms`, `66.0 FPS`). Bottom-right: Project 1 live real handbag photo upload (`Class 8 — Bag, 99.9%, INT8=+15`).]
 )
 
 #figure(
