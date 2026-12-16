@@ -211,6 +211,16 @@ Both *Project 1* (`cnn_top` / `zero7_top_m1`) and *Project 2* (`cnn_top_m2` / `z
 )
 
 #figure(
+  grid(
+    columns: (48%, 48%),
+    gutter: 8pt,
+    image("../reports/report_figures/zero7_xsim_m1_waveform.png", width: 100%),
+    image("../reports/report_figures/zero7_xsim_m2_waveform.png", width: 100%),
+  ),
+  caption: [Real AMD Vivado 2025.2 XSim Waveform Viewer captures @ 20 MHz. Left: Project 1 (`tb_wave_m1`, `15.150625 ms` = `302,978` cyc, `pred = 0`, `score_0 = +7`). Right: Project 2 (`tb_wave_m2`, `10.128625 ms` = `202,538` cyc, 4-layer state `2 → 6 → 10 → 12 → 0`, `pred = 8`, `score_0 = +45`).]
+)
+
+#figure(
   image("../reports/report_figures/zero7_xsim_raspi_benchmark.png", width: 99%),
   caption: [Vivado 2025.2 XSim cycle/latency breakdown (left, proving Project 2 cuts cycles by `33.2%` despite `43.1×` more parameters) and live 10-run Raspberry Pi 5 ↔ Spartan-7 ZERO7 hardware handshake benchmark (`avg = 15.20 ms`, `min = 15.17 ms`, `max = 15.25 ms`, `10/10 OK`, right).]
 )
@@ -322,10 +332,12 @@ To quantify architectural scaling rigorously, we benchmarked our 4-layer paralle
   grid(
     columns: (48%, 48%),
     gutter: 8pt,
-    image("../reports/report_figures/zero7_vivado_m1_synth.png", width: 100%),
+    image("../reports/report_figures/zero7_vivado_m2_summary.png", width: 100%),
+    image("../reports/report_figures/zero7_vivado_m2_impl.png", width: 100%),
+    image("../reports/report_figures/zero7_vivado_m1_impl.png", width: 100%),
     image("../reports/report_figures/zero7_vivado_hw_prog.png", width: 100%),
   ),
-  caption: [AMD Vivado 2025.2 Ubuntu synthesis and hardware programming proof for Spartan-7 ZERO7 (`xc7s25csga225-1`). Left: Synthesis complete with `0` errors, `0` critical warnings, and `0` missing `.mem` warnings. Right: Vivado Hardware Manager connected to physical `xc7s25_0` (JTAG ID `037C4093`, `write_bitstream Complete`) programming `zero7_top_m1.bit`.]
+  caption: [AMD Vivado 2025.2 Ubuntu synthesis, XC7S25 silicon die floorplan, timing closure, and hardware programming proof (`xc7s25csga225-1`, `0` errors / `0` DRC / `0` missing `.mem`). Top-left: Project 2 Summary (`5,637 LUT`, `35 BRAM`, `10 DSP`, `0.081 W`, `WNS +27.536 ns`). Top-right: Project 2 XC7S25 die floorplan & Timing (`0/5,275` fail). Bottom-left: Project 1 XC7S25 die floorplan & Timing (`WNS +34.269 ns`, `0/2,090` fail). Bottom-right: Hardware Manager connected to physical `xc7s25_0` (`037C4093`).]
 )
 
 #figure(
